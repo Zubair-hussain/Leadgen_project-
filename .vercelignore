@@ -31,3 +31,5 @@ docker-compose.yml
 **/.next/
 **/out/
 **/__pycache__/
+**/.env
+**/.env.*
