@@ -8,6 +8,30 @@ const errorText = error => {
   return typeof data === 'string' ? data : data?.error || data?.detail || (data ? JSON.stringify(data) : 'Request failed. Please retry.');
 };
 
+function ResearchReport({ report }) {
+  const check = value => value ? 'Present' : 'Not observed';
+  return <div>
+    <strong>{report.title || report.domain || 'Company report'}</strong>
+    <p>{report.description}</p>
+    <p className="csub">Researched {report.retrieved_at ? new Date(report.retrieved_at).toLocaleString() : ''} · Public website sources</p>
+    <p>Industry signals: {report.industry_signals?.join(', ') || 'Unknown'}</p>
+    <p>Technology signals: {report.technologies?.join(', ') || 'None identified'}</p>
+    <p className="csub">Signals are inferred from the visible page; review them before using.</p>
+    {!!report.service_signals?.length && <><strong>Services and page headings</strong><ul>{report.service_signals.map((text, index) => <li key={index}>{text}</li>)}</ul></>}
+    {!!report.seo && <p>SEO: {report.seo.h1_count} main headings · {report.seo.images_missing_alt} images missing alternative text · Canonical URL: {check(report.seo.canonical)}</p>}
+    {!!report.security && <p>HTTPS: {check(report.security.https)} · HSTS: {check(report.security.hsts)} · Content security policy: {check(report.security.content_security_policy)}</p>}
+    <p className="csub">Header and HTML observations are basic checks, not a security audit.</p>
+    <strong>Published business emails</strong>
+    {report.public_emails?.length ? <ul>{report.public_emails.map((item, index) => <li key={index}>{item.email} — <a href={item.source_url} target="_blank" rel="noopener noreferrer">Source</a></li>)}</ul> : <p className="csub">No public email found on the pages checked.</p>}
+    <p className="csub">These addresses are publicly listed, not verified personal mailboxes.</p>
+    {!!report.social_links?.length && <><strong>Company social profiles</strong><ul>{report.social_links.map(url => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ul></>}
+    <p>Visitor counts, audience demographics and traffic sources: unavailable from public pages.</p>
+    {!!report.competitor_search && <><strong>Potential competitors</strong><p className="csub">{report.competitor_search.note}</p><ul>{report.competitor_search.results.map((item, index) => <li key={index}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a><p className="csub">{item.snippet}</p></li>)}</ul></>}
+    {!!report.sources?.length && <><strong>Sources checked</strong><ul>{report.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title || source.url}</a></li>)}</ul></>}
+    {report.warnings?.map((warning, index) => <p key={index} className="csub">{warning}</p>)}
+  </div>;
+}
+
 export default function ProspectImport({ onSaved }) {
   const [contacts, setContacts] = useState([]);
   const [providers, setProviders] = useState({});
@@ -18,6 +42,9 @@ export default function ProspectImport({ onSaved }) {
   const [sender, setSender] = useState('');
   const [editor, setEditor] = useState(null);
   const [insights, setInsights] = useState(null);
+  const [website, setWebsite] = useState('');
+  const [contactWebsites, setContactWebsites] = useState({});
+  const [competitorQuery, setCompetitorQuery] = useState('');
 
   const load = async () => {
     const { data } = await api.get('prospects/');
@@ -51,17 +78,18 @@ export default function ProspectImport({ onSaved }) {
     await load();
   });
   const act = (contact, action) => run(async () => {
-    const { data } = await api.post(`prospects/${contact.id}/${action}/`, action === 'draft' ? { offer, sender } : {});
-    if (action === 'draft') setEditor({ ...data, contact });
+    const payload = action === 'draft' ? { offer, sender } : action === 'research' ? { website: contactWebsites[contact.id] || contact.enrichment.website || contact.uploaded.website } : {};
+    const { data } = await api.post(`prospects/${contact.id}/${action}/`, payload);
+    if (action === 'draft') setEditor({ ...data, contact, to_email: contact.enrichment.email || contact.uploaded.email || contact.traffic?.public_emails?.[0]?.email || '' });
     else {
-      if (action === 'research') setInsights(data);
+      if (action === 'research') setInsights({ report: data.traffic, contactId: contact.id });
       await load();
     }
   });
   const save = event => {
     event.preventDefault();
     run(async () => {
-      await api.post(`prospects/${editor.contact.id}/save-draft/`, { subject: editor.subject, body: editor.body });
+      await api.post(`prospects/${editor.contact.id}/save-draft/`, { subject: editor.subject, body: editor.body, to_email: editor.to_email });
       setEditor(null);
       setNotice('Draft saved in Messages below. Review and approve it when ready.');
       await load();
@@ -70,9 +98,16 @@ export default function ProspectImport({ onSaved }) {
   };
 
   return <section className="card sender-card" aria-label="LinkedIn spreadsheet outreach">
-    <div className="ctitle">LinkedIn spreadsheet outreach</div>
+    <div className="ctitle">Company research and spreadsheet outreach</div>
+    <p className="csub">Analyze a company website directly. Website research and public competitor search work without Similarweb or Apollo.</p>
+    <label className="fl" htmlFor="research-website">Company website to analyze</label>
+    <input id="research-website" className="fi" value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://company.com" maxLength={500} />
+    <button type="button" className="bp" disabled={busy || !website.trim()} onClick={() => run(async () => {
+      const { data } = await api.post('prospects/research/', { website });
+      setInsights({ report: data });
+    })}>{busy ? 'Working…' : 'Analyze company website'}</button>
     <p className="csub">Upload Excel (.xlsx) or CSV with a linkedin_url column, up to 500 rows / 5 MB. Optional: name, title, company, website, email, country (two-letter code). No LinkedIn password needed.</p>
-    <p className="csub">Apollo: {providers.apollo ? 'Configured' : 'API key needed'} · Similarweb: {providers.similarweb ? 'Configured' : 'API key needed'} · AI drafts: {providers.ai ? 'Configured' : 'API key needed'}. Enrichment and research may use paid provider credits.</p>
+    <p className="csub">Website research: built in · AI drafts: {providers.ai ? 'Configured' : 'API key needed'} · Optional Apollo enrichment: {providers.apollo ? 'Configured' : 'Not connected'}. Public research does not require Apollo.</p>
     <label className="fl" htmlFor="prospect-file">Contact spreadsheet</label>
     <input id="prospect-file" type="file" accept=".xlsx,.csv" disabled={busy} onChange={upload} />
     {notice && <p role="status" style={{ overflowWrap: 'anywhere' }}>{notice}</p>}
@@ -96,25 +131,36 @@ export default function ProspectImport({ onSaved }) {
           <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer">{facts.name || contact.linkedin_url}</a>
           <p className="csub">{facts.title} {facts.company} · {facts.email || 'No email found'} · Email status: {facts.email_status || 'not verified'}</p>
           <p className="csub">{contact.enrichment_status} {contact.note}{contact.checked_at ? ` · Checked ${new Date(contact.checked_at).toLocaleString()}` : ''}</p>
+          <label className="fl" htmlFor={`company-website-${contact.id}`}>Company website for {facts.name || 'this contact'}</label>
+          <input id={`company-website-${contact.id}`} className="fi" maxLength={500} value={contactWebsites[contact.id] ?? facts.website ?? ''} onChange={event => setContactWebsites({ ...contactWebsites, [contact.id]: event.target.value })} placeholder="https://company.com" />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button type="button" className="bs" disabled={busy || !providers.apollo} onClick={() => act(contact, 'enrich')}>Enrich contact</button>
-            <button type="button" className="bs" disabled={busy || !providers.similarweb || !facts.website} onClick={() => act(contact, 'research')}>Research traffic</button>
+            {providers.apollo && <button type="button" className="bs" disabled={busy} onClick={() => act(contact, 'enrich')}>Enrich with Apollo (optional)</button>}
+            <button type="button" className="bs" disabled={busy || !(contactWebsites[contact.id] || facts.website)} onClick={() => act(contact, 'research')}>Research company</button>
             <button type="button" className="bs" disabled={busy || !providers.ai || !offer.trim() || !sender.trim() || !!contact.message_id} onClick={() => act(contact, 'draft')}>{contact.message_id ? 'Draft already saved' : 'Generate draft'}</button>
-            {!!contact.traffic?.source && <button type="button" className="bs" onClick={() => setInsights(contact)}>View insights</button>}
+            {contact.traffic?.source === 'public_website' && <button type="button" className="bs" onClick={() => setInsights({ report: contact.traffic, contactId: contact.id })}>View insights</button>}
           </div>
         </div>;
       })}
     </div>
     {insights && <div className="rb">
-      <strong>Company insights</strong>
-      <p className="csub">{insights.enrichment.company} · {insights.enrichment.industry} · Employees: {insights.enrichment.employees ?? 'Unknown'}</p>
-      <p className="csub">{insights.traffic.domain} · Worldwide monthly traffic estimates from Similarweb · {insights.traffic.month}</p>
-      {(insights.traffic.visits || []).map((entry, index) => <p key={index}>{entry.date}: {Number(entry.visits).toLocaleString()} estimated visits</p>)}
-      {!insights.traffic.visits?.length && <p>No traffic data available for this domain and month.</p>}
+      <ResearchReport report={insights.report} />
+      <label className="fl" htmlFor="competitor-query">Competitor category or service</label>
+      <input id="competitor-query" className="fi" maxLength={200} placeholder="e.g. accounting software for small businesses" value={competitorQuery} onChange={event => setCompetitorQuery(event.target.value)} />
+      <button className="bs" type="button" disabled={busy || !competitorQuery.trim()} onClick={() => run(async () => {
+        const { data } = await api.post(insights.contactId ? `prospects/${insights.contactId}/competitors/` : 'prospects/research/', { website: insights.report.website, query: competitorQuery });
+        setInsights({ ...insights, report: insights.contactId ? data.traffic : { ...insights.report, ...data } });
+        if (insights.contactId) await load();
+      })}>Find potential competitors</button>
       <button className="bs" type="button" onClick={() => setInsights(null)}>Close insights</button>
     </div>}
     {editor && <form onSubmit={save} className="rb">
       <strong>Review draft for {editor.contact.uploaded.name || editor.contact.linkedin_url}</strong>
+      <label className="fl" htmlFor="prospect-recipient">Recipient email</label>
+      <select id="prospect-recipient" className="fi" required value={editor.to_email} onChange={event => setEditor({ ...editor, to_email: event.target.value })}>
+        <option value="">Choose an available business email</option>
+        {[...new Set([editor.contact.enrichment.email, editor.contact.uploaded.email, ...(editor.contact.traffic?.public_emails || []).map(item => item.email)].filter(Boolean))].map(email => <option key={email} value={email}>{email}</option>)}
+      </select>
+      <p className="csub">Check the recipient: a public company address may reach a shared inbox rather than this individual.</p>
       <label className="fl" htmlFor="prospect-subject">Draft subject</label>
       <input id="prospect-subject" className="fi" required maxLength={200} value={editor.subject} onChange={event => setEditor({ ...editor, subject: event.target.value })} />
       <label className="fl" htmlFor="prospect-body">Draft message</label>
