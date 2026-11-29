@@ -7,6 +7,32 @@ fit together.
 
 ![System architecture](diagrams/architecture.svg)
 
+## Company research and spreadsheet outreach
+
+![Company research and reviewed outreach](diagrams/prospect-outreach-workflow.svg)
+
+The Outreach panel now includes direct domain research and owner-scoped imported
+prospects. `ProspectImport.jsx` calls `leads/prospect_views.py` through the existing
+authenticated API client. `company_research.py` reads public company pages and
+public search results without Similarweb or Apollo. Outbound connections are
+pinned to validated public IPs with TLS hostname verification and redirect checks.
+
+The `Prospect` model keeps uploaded facts and optional provider enrichment
+separate. Its existing `traffic` JSON column stores the built-in website report,
+including source URLs and excerpts, published business emails, inferred industry
+signals, technology observations, SEO/header checks and competitor candidates.
+Visitor analytics are marked unavailable rather than estimated without evidence.
+
+AI drafting consumes the prospect's facts, report, sender identity and offer. A
+generated preview creates no outreach message. Saving the edited draft validates
+the chosen recipient and associates an `OutreachMessage` with the prospect.
+Imported messages cannot pass automatic batch approval; explicit approval enters
+the existing queue with its recipient, regional, suppression and sending checks.
+
+See [the feature/API reference](prospect-outreach.md) for endpoint contracts and
+[the operations checklist](operations.md#live-company-research-and-outreach) for
+the hosted deployment requirements.
+
 ## 1. Context diagram
 
 ```mermaid
