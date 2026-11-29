@@ -84,17 +84,33 @@ class ProspectTests(APITestCase):
             request.return_value = Mock(status_code=429)
             self.assertEqual(self.client.post(url).status_code, 502)
 
-    @patch('leads.prospecting.requests.request')
-    @override_settings(SIMILARWEB_API_KEY='test-key')
-    def test_traffic_uses_fixed_host_and_marks_estimates(self, request):
+    @patch('leads.company_research.analyze')
+    def test_research_works_without_similarweb_and_preserves_sources(self, analyze):
         prospect = self.create()
         prospect.uploaded['website'] = 'https://example.com/path'
         prospect.save()
-        request.return_value = Mock(status_code=200, json=lambda: {'visits': [{'date': '2026-09-01', 'visits': 50}]})
+        analyze.return_value = {'source': 'public_website', 'website': 'https://example.com/',
+                                'traffic': {'status': 'unavailable'}, 'sources': []}
         result = self.client.post(f'/api/prospects/{prospect.pk}/research/')
-        self.assertTrue(result.data['traffic']['estimated'])
-        self.assertIn('api.similarweb.com/v1/website/example.com/', request.call_args.args[1])
-        self.assertFalse(request.call_args.kwargs['allow_redirects'])
+        self.assertEqual(result.data['traffic']['traffic']['status'], 'unavailable')
+        self.assertEqual(result.data['traffic']['source'], 'public_website')
+        analyze.assert_called_once_with('https://example.com/path')
+
+    @patch('leads.company_research.analyze')
+    def test_standalone_research_and_public_email_selection(self, analyze):
+        analyze.return_value = {'source': 'public_website', 'website': 'https://example.com/',
+                                'public_emails': [{'email': 'office@dental.co.uk', 'source_url': 'https://example.com/contact'}]}
+        self.assertEqual(self.client.post('/api/prospects/research/', {'website': 'example.com'}, format='json').status_code, 200)
+        prospect = self.create()
+        result = self.client.post(f'/api/prospects/{prospect.pk}/research/', {'website': 'example.com'}, format='json')
+        self.assertEqual(result.status_code, 200)
+        with patch('leads.prospect_views.EmailVerifier.verify_domain', return_value=True):
+            url = f'/api/prospects/{prospect.pk}/save-draft/'
+            invalid = self.client.post(url, {'subject': 'Hi', 'body': 'Hi', 'to_email': 'other@dental.co.uk'}, format='json')
+            self.assertEqual(invalid.status_code, 400)
+            valid = self.client.post(url, {'subject': 'Hi', 'body': 'Hi', 'to_email': 'office@dental.co.uk'}, format='json')
+            self.assertEqual(valid.status_code, 201)
+            self.assertEqual(valid.data['to_email'], 'office@dental.co.uk')
 
     @patch('leads.prospecting.gemini.generate')
     def test_generate_is_editable_preview_and_does_not_save_or_send(self, generate):
