@@ -2,6 +2,23 @@
 
 This folder is the operating handbook for the lead generation project.
 
+## Start with the live research workflow
+
+- [Your first research and outreach run](prospect-quick-start.md): what to prepare,
+  how drafts work, and the checks to complete before approving an email.
+- [Company research and spreadsheet outreach](prospect-outreach.md): capabilities,
+  data limitations, configuration and API endpoints.
+- [Workflow figure](diagrams/prospect-outreach-workflow.svg): research, draft,
+  review, approval and controlled sending.
+- [Spreadsheet template](examples/prospect-import-template.csv): replace the sample
+  row with your own contacts before uploading.
+
+Built-in website research and public competitor discovery require no Similarweb
+or Apollo key. AI drafting uses the existing Gemini configuration; Apollo contact
+enrichment remains optional.
+
+## Technical handbook
+
 - `architecture.md`: system architecture, diagrams, tech stack, deployment topology.
 - `infrastructure.md`: containers, networking, build vs run-time config, Docker commands.
 - `wireframes.md`: wireframes (SVG) for every primary screen.
@@ -13,7 +30,8 @@ This folder is the operating handbook for the lead generation project.
 - `operations.md`: runtime services, Celery, Docker, and incident notes.
 - `nextjs-migration-plan.md`: record of the Vite → Next.js migration.
 
-Captured proof of the quality gates lives in [`../evidences/`](../evidences/README.md).
+Evidence notes live in [records/evidences](../records/evidences/README.md).
+Current research-release validation results are recorded in [testing.md](testing.md).
 
 ## For reviewers
 
