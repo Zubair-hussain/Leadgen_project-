@@ -11,7 +11,7 @@ urlpatterns = [
     path('api/', include('leads.urls')),
 ]
 
-if settings.DEBUG:
+if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
     # The toolbar is enabled in settings when DEBUG is on; without its URLs
     # every HTML response (including the browsable API) raises NoReverseMatch.
     urlpatterns.append(path('__debug__/', include('debug_toolbar.urls')))
