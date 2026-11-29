@@ -218,7 +218,6 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 SERPAPI_KEY = os.getenv('SERPAPI_KEY', '')
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 APOLLO_API_KEY = os.getenv('APOLLO_API_KEY', '')
-SIMILARWEB_API_KEY = os.getenv('SIMILARWEB_API_KEY', '')
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.8-flash')
 
 # Outreach. See docs/outreach.md for setup.
