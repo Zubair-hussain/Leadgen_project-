@@ -2,7 +2,6 @@ import os
 import re
 import logging
 import requests
-import json
 import dns.resolver
 import ipaddress
 import socket
