@@ -41,3 +41,6 @@ django-ratelimit==4.1.0
 
 # Authentication
 firebase-admin==7.1.0
+
+# Read Excel contact imports without executing formulas or macros
+openpyxl==3.1.5
