@@ -1,57 +1,76 @@
-# Spreadsheet prospect outreach
+﻿# Company research and spreadsheet outreach
 
-Open Dashboard → Outreach → LinkedIn spreadsheet outreach.
+Open Dashboard > Outreach > Company research and spreadsheet outreach.
 
-1. Upload `.xlsx` or UTF-8 `.csv` with `linkedin_url`. Optional columns: `name`,
-   `title`, `company`, `website`, `email`, `country` (two-letter country code).
-   Preview validates profiles and removes duplicates; confirm saves contacts.
-   Limits: 500 rows, 5 MB compressed / 30 MB expanded workbook.
-2. Enrich each contact through Apollo. This can consume credits. Names, roles,
-   company, industry, employee count, email and provider email status are stored
-   separately from uploaded data. No match does not invent contact information.
-3. Research traffic through Similarweb for a company website. Results are
-   worldwide monthly visit estimates, dated and attributed, with a two-month
-   reporting lag. Missing coverage is shown without fabricated values.
-4. Enter your sender identity and offer; generate a draft. Gemini uses only the
-   supplied and provider facts. Edit the subject and message before saving.
-   Generation itself does not persist a message, notify anyone, or send email.
-5. Saving checks email syntax, MX records and the owner's suppression list.
-   Domain checks do not prove a mailbox exists. Apollo's email status is shown
-   separately; uploaded emails are never labelled verified automatically.
-6. Saved drafts appear in the existing Messages list. Review and explicitly
-   approve them there. Imported drafts cannot pass the automatic batch approval
-   policy. Existing sending limits, business hours, regional checks, unsubscribe,
-   reply and bounce handling still apply. Include a country for regional checks.
+## Built-in research
 
-## Backend setup
+Enter a company website and select **Analyze company website**. No Similarweb,
+Apollo, or search API key is required. The app reads the public homepage and up
+to two contact, about or services pages. Reports include:
 
-Install `backend/requirements.txt`, then run `python manage.py migrate`.
-Set server-side `APOLLO_API_KEY`, `SIMILARWEB_API_KEY`, `GEMINI_API_KEY`, and the
-existing `GEMINI_MODEL` and mailbox configuration. Never put API keys in the
-spreadsheet or frontend. The panel reports configured keys, not account health.
-An account with suitable API access and credits is required for each provider.
-Production sending also needs the existing queue worker/cron and sender setup.
+- Page titles, descriptions, service headings and inferred industry signals.
+- Published business email addresses, each linked to its source page.
+- Company social profiles and observable technology signals.
+- Basic SEO observations and HTTPS / security-header checks.
+- Source URLs, excerpts, timestamps and incomplete-page warnings.
 
-No LinkedIn password, browser cookies or direct profile scraping are used.
-No provider calls or real outreach emails are made by the automated tests.
+Enter a service or product category to find potential competitors using public
+search. Results are sourced candidates requiring review, not verified market
+competitors. Public search may restrict automated access; a blocked or empty
+response shows an availability message, never invented competitors.
 
-## API
+Visitor counts, traffic channels, audience demographics, revenue and private
+personal emails cannot be established from a public company page. Those values
+remain unavailable. A page-fetch duration is not an audience or speed score.
+JavaScript-only, login-protected or bot-blocked sites may provide little data.
+The crawler respects readable robots exclusions and never bypasses access gates.
 
-All endpoints require the existing authentication and are owner scoped.
-Prospecting operations have a per-user 30 requests/minute throttle.
+## Spreadsheet outreach
 
-- `GET /api/prospects/`: most recent 500 contacts and provider configuration flags.
-- `POST /api/prospects/` with multipart `file`: preview only.
-- `POST /api/prospects/` with JSON `rows`: validate and confirm import.
-- `POST /api/prospects/{id}/enrich/`: Apollo contact enrichment.
-- `POST /api/prospects/{id}/research/`: Similarweb traffic lookup.
+1. Upload `.xlsx` or UTF-8 `.csv` with a `linkedin_url` column. Optional columns:
+   `name`, `title`, `company`, `website`, `email`, `country` (two-letter code).
+   Limits: 500 rows, 5 MB file / 30 MB expanded workbook. Preview validates the
+   profiles, then confirmation saves contacts without emailing anyone.
+2. Enter or correct a company website beside each contact and select **Research
+   company**. The report is saved with that prospect and is used in its drafts.
+   A LinkedIn profile URL alone does not establish the person's company website.
+3. Optional: connect Apollo to enrich names, roles, companies and contact emails.
+   This integration can consume credits; it is not required for website research.
+4. Enter your sender name/business and offer; generate an individual AI draft.
+   Review the facts, edit subject and message, and choose a recipient address.
+   A published company email may be a shared inbox rather than the named person.
+5. Save the reviewed draft. The backend accepts only imported, enriched or
+   publicly discovered email addresses, checks syntax/MX and suppressions, and
+   prevents duplicate saves. Domain checks do not prove the mailbox exists.
+6. Review and explicitly approve in Messages below. Imported drafts cannot be
+   automatically approved by the batch policy. Existing sender limits, business
+   hours, regional checks, unsubscribe, reply and bounce handling still apply.
+
+## Configuration and API
+
+Install `backend/requirements.txt` and run `python manage.py migrate`.
+Website research needs no new API credentials. AI drafting uses the existing
+server-side `GEMINI_API_KEY` / `GEMINI_MODEL`; Apollo is optional (`APOLLO_API_KEY`).
+Live sending uses the existing mailbox and queue/cron setup. Never put credentials
+in spreadsheets or browser code. API operations are authenticated, owner scoped
+and limited to 30 requests/minute per user.
+
+- `POST /api/prospects/research/` with `website`: standalone company report.
+  Add `query` to run competitor discovery instead.
+- `GET /api/prospects/`: latest 500 contacts and capability flags.
+- `POST /api/prospects/` with multipart `file`: preview only; JSON `rows`: import.
+- `POST /api/prospects/{id}/research/` with optional `website`: saved company report.
+- `POST /api/prospects/{id}/competitors/` with `query`: saved competitor candidates.
+- `POST /api/prospects/{id}/enrich/`: optional Apollo enrichment.
 - `POST /api/prospects/{id}/draft/` with `offer`, `sender`: editable AI preview.
-- `POST /api/prospects/{id}/save-draft/` with `subject`, `body`: save once into
-  the existing outreach queue as a draft. A second save returns 409.
+- `POST /api/prospects/{id}/save-draft/` with `subject`, `body`, optional `to_email`:
+  save as draft, without approving or sending it.
 
-This adds contact enrichment and monthly traffic insights, not every Apollo or
-Similarweb feature. Competitor discovery and traffic-source breakdowns remain
-outside this implementation.
+Outbound requests reject private/reserved addresses and unsafe URLs, pin
+connections to validated public IPs while retaining TLS hostname verification,
+revalidate redirects, and bound response sizes, page counts and timeouts.
 
-Provider contracts: [Apollo people enrichment](https://docs.apollo.io/reference/people-enrichment)
-and [Similarweb total visits](https://developers.similarweb.com/reference/visits).
+The existing `traffic` JSON field now stores built-in website reports; no
+additional migration is needed for this revision. Old Similarweb reports are not
+shown as built-in research. Automated tests use mocked sites and providers;
+live smoke checks must never send outreach emails.
