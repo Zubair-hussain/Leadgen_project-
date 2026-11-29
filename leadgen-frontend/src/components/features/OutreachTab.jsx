@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Check, AlertTriangle, Clock, Send, Trash2, Ban, ShieldOff } from "lucide-react";
 import api from "../../services/api";
+import ProspectImport from "./ProspectImport";
 
 const STATUS_BADGE = {
   draft: ["ba2", "Draft"],
@@ -108,6 +109,7 @@ export default function OutreachTab({ leads = [] }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
+      <ProspectImport onSaved={refresh} />
       <div className="card sender-card">
         <div className="ch">
           <div>
