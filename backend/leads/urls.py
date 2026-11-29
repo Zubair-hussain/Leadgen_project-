@@ -6,8 +6,11 @@ from rest_framework_simplejwt.views import (
     TokenBlacklistView,
 )
 from . import views
+from .prospect_views import ProspectView, ProspectActionView
 
 urlpatterns = [
+    path('prospects/', ProspectView.as_view(), name='prospects'),
+    path('prospects/<int:pk>/<str:action>/', ProspectActionView.as_view(), name='prospect-action'),
     path('health/', views.health_check, name='health'),
 
     # JWT authentication (Django SimpleJWT)
