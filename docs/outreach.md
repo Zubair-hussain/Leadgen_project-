@@ -1,11 +1,20 @@
 # Outreach setup
 
+> **Company research and spreadsheet imports:** start with
+> [the user checklist](prospect-quick-start.md) and
+> [feature/API reference](prospect-outreach.md). Imported contact drafts require
+> explicit human approval. The separate autopilot and batch policy have their own
+> configuration, so the manual-import guarantee should not be read as a statement
+> that all other outreach automation is disabled.
+
 > **Sending from hello@zubairhussain.xyz with Resend, the daily autopilot and the Sunday report:** see [resend-autopilot-setup.md](resend-autopilot-setup.md).
 
 The Outreach tab lets you draft a personal email to a verified lead, approve it,
 and have it sent from **zubair@zubairhussain.xyz** (your Hostinger mailbox, over SMTP)
-within safe limits. Nothing is sent without your approval, and **dry-run mode is on
-by default**: nothing is sent until you set `OUTREACH_DRY_RUN=False`.
+within the configured limits. Imported spreadsheet drafts require your explicit
+approval. Separate autopilot features use their configured batch policy. The
+default `OUTREACH_DRY_RUN=True` simulates sending; inspect the deployed Sending
+status to see its actual current mode.
 
 Go-live steps for Hostinger and the Oracle server are at the bottom:
 [Hostinger mailbox](#a-hostinger-mailbox-one-time), [Oracle server](#b-oracle-server-247).
