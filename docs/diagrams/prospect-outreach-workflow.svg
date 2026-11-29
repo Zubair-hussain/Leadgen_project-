@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title description">
+  <title id="title">Company research and reviewed email outreach</title>
+  <desc id="description">Prepare a contact spreadsheet, preview and confirm the import, research public company websites, generate a draft, review the recipient and edit the message, save the draft, explicitly approve it, then send through the existing checked queue. Standalone website research can also be used without importing contacts. Website research requires no Similarweb or Apollo key.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#f0f7ff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#64748b"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#0f172a}
+      .heading{font-size:36px;font-weight:700}.sub{font-size:18px;fill:#475569}
+      .card{fill:#fff;stroke:#cbd5e1;stroke-width:2}.label{font-size:21px;font-weight:700}
+      .body{font-size:17px;fill:#475569}.number{font-size:15px;font-weight:700;fill:#2563eb}
+      .flow{fill:none;stroke:#64748b;stroke-width:3;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1440" height="820" rx="24" fill="url(#background)"/>
+  <text x="60" y="66" class="heading">From company research to a reviewed email</text>
+  <text x="60" y="104" class="sub">LeadGen · Dashboard → Outreach · Built-in research, source-backed facts, explicit approval</text>
+  <rect x="60" y="132" width="1320" height="48" rx="12" fill="#dbeafe"/>
+  <text x="80" y="162" class="body">Research only? Enter a company website directly. A spreadsheet is needed only for the contact outreach workflow.</text>
+
+  <rect x="60" y="220" width="300" height="168" rx="16" class="card"/>
+  <text x="82" y="251" class="number">01 · PREPARE</text><text x="82" y="285" class="label">Your contact spreadsheet</text>
+  <text x="82" y="319" class="body">LinkedIn URL + company website</text><text x="82" y="345" class="body">Name, email and country if known</text><text x="82" y="371" class="body">Excel or CSV · up to 500 rows</text>
+  <rect x="400" y="220" width="300" height="168" rx="16" class="card"/>
+  <text x="422" y="251" class="number">02 · IMPORT</text><text x="422" y="285" class="label">Preview, then confirm</text>
+  <text x="422" y="319" class="body">Review valid and skipped rows</text><text x="422" y="345" class="body">Duplicates are skipped</text><text x="422" y="371" class="body">Import does not send emails</text>
+  <rect x="740" y="220" width="300" height="168" rx="16" class="card"/>
+  <text x="762" y="251" class="number">03 · RESEARCH</text><text x="762" y="285" class="label">Research company pages</text>
+  <text x="762" y="319" class="body">Services, technology and emails</text><text x="762" y="345" class="body">Source links and website checks</text><text x="762" y="371" class="body">Optional competitor search</text>
+  <rect x="1080" y="220" width="300" height="168" rx="16" class="card"/>
+  <text x="1102" y="251" class="number">04 · DRAFT</text><text x="1102" y="285" class="label">Personalize your offer</text>
+  <text x="1102" y="319" class="body">Enter your name and business</text><text x="1102" y="345" class="body">Explain your offer and desired reply</text><text x="1102" y="371" class="body">AI returns an editable preview</text>
+  <path d="M362 304H391" class="flow"/><path d="M702 304H731" class="flow"/><path d="M1042 304H1071" class="flow"/>
+  <path d="M1230 390V462" class="flow"/>
+
+  <rect x="1080" y="474" width="300" height="168" rx="16" class="card"/>
+  <text x="1102" y="505" class="number">05 · REVIEW</text><text x="1102" y="539" class="label">Choose the right recipient</text>
+  <text x="1102" y="573" class="body">Check every personalization claim</text><text x="1102" y="599" class="body">Edit the subject and message</text><text x="1102" y="625" class="body">A company inbox may be shared</text>
+  <rect x="740" y="474" width="300" height="168" rx="16" class="card"/>
+  <text x="762" y="505" class="number">06 · SAVE</text><text x="762" y="539" class="label">Save the reviewed draft</text>
+  <text x="762" y="573" class="body">Email syntax and domain checks</text><text x="762" y="599" class="body">Do-not-contact list enforced</text><text x="762" y="625" class="body">Appears in Messages as a draft</text>
+  <rect x="400" y="474" width="300" height="168" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+  <text x="422" y="505" class="number">07 · APPROVE</text><text x="422" y="539" class="label">Your explicit approval</text>
+  <text x="422" y="573" class="body">Review the saved message</text><text x="422" y="599" class="body">Resolve any blocking checks</text><text x="422" y="625" class="body">Human approval is required</text>
+  <rect x="60" y="474" width="300" height="168" rx="16" class="card"/>
+  <text x="82" y="505" class="number">08 · QUEUE</text><text x="82" y="539" class="label">Controlled email sending</text>
+  <text x="82" y="573" class="body">Configured mailbox and scheduler</text><text x="82" y="599" class="body">Send limits and regional checks</text><text x="82" y="625" class="body">Existing reply and bounce handling</text>
+  <path d="M1078 558H1049" class="flow"/><path d="M738 558H709" class="flow"/><path d="M398 558H369" class="flow"/>
+
+  <rect x="60" y="684" width="1320" height="92" rx="16" fill="#e2e8f0"/>
+  <text x="82" y="716" class="label">What public research can establish</text>
+  <text x="82" y="744" class="body">Public company details and sourced observations. Industry signals and competitor candidates need review.</text>
+  <text x="82" y="768" class="body">Visitor counts and private personal emails remain unavailable. MX checks do not prove a mailbox exists.</text>
+</svg>
