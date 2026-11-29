@@ -8,6 +8,22 @@ env (or your host/Vercel env), and the admin password is set by you, hashed.
 
 ## 1. All API keys / environment variables
 
+### Company research and draft requirements
+
+| Feature | Required configuration |
+| --- | --- |
+| Public website research and public competitor search | No Similarweb, Apollo or search API key |
+| AI email draft previews | Existing backend `GEMINI_API_KEY` and a supported `GEMINI_MODEL` |
+| Optional Apollo person enrichment | Backend `APOLLO_API_KEY`, suitable provider access and credits |
+| Browser API access | `CORS_ALLOWED_ORIGINS` must include the exact live dashboard origin |
+| Sending approved drafts | Existing transport credentials, sender identity/address, queue scheduler and intended `OUTREACH_DRY_RUN` mode |
+
+The research workflow does not need a LinkedIn password or session cookies.
+The deployed AI draft preview was verified; that does not verify email delivery
+or mean that every optional provider is connected. Review the current Sending
+status before approving messages. See [the first-run checklist](prospect-quick-start.md)
+and [operations](operations.md#live-company-research-and-outreach).
+
 ### Provider API keys (the "parents") — backend `backend/.env`
 
 These power the lead **sources** and optional AI filtering. All are **optional**
