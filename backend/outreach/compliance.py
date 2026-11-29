@@ -33,6 +33,9 @@ def lead_country(lead):
 
 
 def message_country(message):
+    imported = message.imported_prospects.filter(owner_id=message.owner_id).first()
+    if imported:
+        return detect_country(country=imported.uploaded.get('country', ''), email=message.to_email)
     return lead_country(message.lead) if message.lead_id else detect_country(email=message.to_email)
 
 
