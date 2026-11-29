@@ -42,17 +42,34 @@ describe('Spreadsheet outreach', () => {
     expect(api.post).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole('button', { name: 'Save reviewed draft' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(api.post).toHaveBeenLastCalledWith('prospects/1/save-draft/', { subject: 'Edited idea', body: 'Hi Alex' });
+    expect(api.post).toHaveBeenLastCalledWith('prospects/1/save-draft/', { subject: 'Edited idea', body: 'Hi Alex', to_email: 'alex@example.com' });
     expect(api.post.mock.calls.some(([url]) => url.includes('approve'))).toBe(false);
   });
 
   it('shows API errors and disables missing providers', async () => {
     api.get.mockResolvedValue({ data: { results: [contact], providers: {} } });
     render(<ProspectImport />);
-    expect(await screen.findByRole('button', { name: 'Enrich contact' })).toBeDisabled();
+    await screen.findByText('Alex');
+    expect(screen.queryByRole('button', { name: /Enrich with Apollo/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Generate draft' })).toBeDisabled();
     api.post.mockRejectedValue({ response: { data: { error: 'Invalid file' } } });
     await userEvent.upload(screen.getByLabelText('Contact spreadsheet'), new File(['bad'], 'contacts.csv', { type: 'text/csv' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Invalid file');
+  });
+
+  it('researches a website and finds competitor candidates without provider keys', async () => {
+    api.get.mockResolvedValue({ data: { results: [], providers: {} } });
+    api.post.mockResolvedValueOnce({ data: { source: 'public_website', website: 'https://company.com/', title: 'Company',
+      industry_signals: ['Software'], technologies: ['Next.js'], public_emails: [], sources: [] } })
+      .mockResolvedValueOnce({ data: { competitor_search: { note: 'Search candidates need your review.', results: [{ title: 'Other company', url: 'https://other.com/', snippet: 'Accounting software' }] } } });
+    render(<ProspectImport />);
+    await userEvent.type(screen.getByLabelText('Company website to analyze'), 'company.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Analyze company website' }));
+    expect(await screen.findByText('Industry signals: Software')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Competitor category or service'), 'accounting software');
+    await userEvent.click(screen.getByRole('button', { name: 'Find potential competitors' }));
+    expect(await screen.findByRole('link', { name: 'Other company' })).toHaveAttribute('href', 'https://other.com/');
+    expect(api.post).toHaveBeenNthCalledWith(1, 'prospects/research/', { website: 'company.com' });
+    expect(screen.getByText(/Visitor counts, audience/)).toBeInTheDocument();
   });
 });
