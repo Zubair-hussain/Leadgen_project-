@@ -193,11 +193,13 @@ def competitors(website, query):
         page = fetch_page(search_url, timeout=6, redirects=1)
     try:
         rss = ElementTree.fromstring(page['html'])
+        is_rss = rss.tag == 'rss'
         items = [{'title': item.findtext('title', ''), 'url': item.findtext('link', ''),
                   'snippet': item.findtext('description', '')} for item in rss.findall('./channel/item')]
     except ElementTree.ParseError:
         items = []
-    soup = BeautifulSoup(page['html'], 'html.parser')
+        is_rss = False
+    soup = BeautifulSoup('' if is_rss else page['html'], 'html.parser')
     for item in soup.select('.result'):
         anchor = item.select_one('.result__a')
         if anchor is None:
