@@ -100,3 +100,24 @@ class Lead(models.Model):
     def save(self, *args, **kwargs):
         self.clean_phone()
         super().save(*args, **kwargs)
+
+
+class Prospect(models.Model):
+    """Owner-scoped spreadsheet contact; provider data is kept separate from uploads."""
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    linkedin_url = models.URLField(max_length=500)
+    uploaded = models.JSONField(default=dict)
+    enrichment = models.JSONField(default=dict)
+    traffic = models.JSONField(default=dict)
+    enrichment_status = models.CharField(max_length=30, default='not_enriched')
+    note = models.CharField(max_length=300, blank=True)
+    checked_at = models.DateTimeField(null=True, blank=True)
+    message = models.ForeignKey('outreach.OutreachMessage', null=True, blank=True,
+                                on_delete=models.SET_NULL, related_name='imported_prospects')
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        constraints = [models.UniqueConstraint(fields=['owner', 'linkedin_url'],
+                                               name='unique_owner_linkedin_prospect')]
