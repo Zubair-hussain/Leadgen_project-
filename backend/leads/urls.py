@@ -6,10 +6,11 @@ from rest_framework_simplejwt.views import (
     TokenBlacklistView,
 )
 from . import views
-from .prospect_views import ProspectView, ProspectActionView
+from .prospect_views import ProspectView, ProspectActionView, CompanyResearchView
 
 urlpatterns = [
     path('prospects/', ProspectView.as_view(), name='prospects'),
+    path('prospects/research/', CompanyResearchView.as_view(), name='company-research'),
     path('prospects/<int:pk>/<str:action>/', ProspectActionView.as_view(), name='prospect-action'),
     path('health/', views.health_check, name='health'),
 
