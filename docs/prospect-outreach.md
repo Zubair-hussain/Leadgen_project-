@@ -2,6 +2,33 @@
 
 Open Dashboard > Outreach > Company research and spreadsheet outreach.
 
+Start with the [user checklist and first-run guide](prospect-quick-start.md),
+or download the [spreadsheet template](examples/prospect-import-template.csv).
+Replace its placeholder row before importing any contacts.
+
+![Research, draft review and approval workflow](diagrams/prospect-outreach-workflow.svg)
+
+*Figure 1. Website research can be used directly; imported contact drafts move
+through review and explicit approval before the existing queue can send them.*
+
+## Functionality at a glance
+
+| Function | Input | Result | Dependency |
+| --- | --- | --- | --- |
+| Direct company research | Public website URL | Sourced website observations | Built-in crawler |
+| Contact import | LinkedIn URLs in CSV/XLSX | Validated, owner-scoped contacts | No LinkedIn login |
+| Contact research | Company website beside an imported contact | Saved report and published emails | Built-in crawler |
+| Competitor discovery | Website plus category/service query | Sourced candidates to review | Public search; availability varies |
+| Personalized draft | Sender, offer and recipient facts | Editable subject and body | Existing Gemini configuration |
+| Recipient selection | Imported, enriched or discovered email | Address for the reviewed draft | Syntax, MX and suppression checks |
+| Draft approval and queue | Saved draft and explicit approval | Controlled sending through existing transport | Configured sender and scheduler |
+| Additional contact enrichment | LinkedIn profile URL | Provider-matched person/company details | Optional Apollo key and access |
+
+Public research does not provide reliable visitor counts, audience demographics,
+traffic channels, private personal emails or verified revenue. Uploaded facts,
+published observations, inferred signals and search candidates have different
+levels of certainty and must be reviewed accordingly.
+
 ## Built-in research
 
 Enter a company website and select **Analyze company website**. No Similarweb,
