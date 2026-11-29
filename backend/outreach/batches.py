@@ -202,6 +202,8 @@ def reject_batch(batch_id):
 
 def unsure_reason(message):
     """Return why this draft must NOT be auto-sent, or '' only when every check is certain."""
+    if message.imported_prospects.exists():
+        return 'Imported prospect drafts require explicit human approval.'
     found = preflight(message)
     if found:
         return found[0]
