@@ -39,3 +39,19 @@ class CronTickTests(TestCase):
     def test_one_failure_does_not_stop_the_rest(self, *_):
         data = self.client.get(self.url, HTTP_AUTHORIZATION='Bearer s3cret').json()
         self.assertEqual((data['queue'], data['batches'], data['followups']), ('sent', 'error', 'ok'))
+
+
+class ReportReplyToTests(TestCase):
+    def test_build_mime_reply_to_override(self):
+        from outreach import mime
+        msg = mime.build_mime('a@b.com', 's', 'b', reply_to='me@example.com')
+        self.assertEqual(msg['Reply-To'], 'me@example.com')
+
+    @override_settings(OUTREACH_REPORT_REPLY_TO='me@example.com', OUTREACH_NOTIFY_EMAIL='me@example.com')
+    def test_report_passes_reply_to(self):
+        from unittest import mock
+        from outreach import report
+        with mock.patch.object(report.mailer, 'is_configured', return_value=True), \
+             mock.patch.object(report.mailer, 'send_message') as send:
+            report.send_report()
+        self.assertEqual(send.call_args.kwargs['reply_to'], 'me@example.com')

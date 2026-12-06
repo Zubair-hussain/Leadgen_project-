@@ -22,8 +22,10 @@ def list_unsubscribe_header(unsubscribe_url=''):
 
 
 def build_mime(to_email, subject, body, list_unsubscribe=True, html=None, message_id=None,
-               in_reply_to='', references='', unsubscribe_url=''):
-    """Plain text always; an HTML alternative when given. in_reply_to/references thread a follow-up."""
+               in_reply_to='', references='', unsubscribe_url='', reply_to=''):
+    """Plain text always; an HTML alternative when given. in_reply_to/references thread a follow-up.
+
+    reply_to overrides the configured Reply-To for this one message (the weekly report uses it)."""
     from_email = settings.OUTREACH_FROM_EMAIL
     message = EmailMessage()
     message['To'] = to_email
@@ -31,7 +33,7 @@ def build_mime(to_email, subject, body, list_unsubscribe=True, html=None, messag
     message['Subject'] = subject
     message['Date'] = formatdate(localtime=True)
     message['Message-ID'] = message_id or new_message_id()
-    reply_to = reply_to_address()
+    reply_to = (reply_to or '').strip() or reply_to_address()
     if reply_to.lower() != (from_email or '').lower():
         message['Reply-To'] = reply_to
     if in_reply_to:

@@ -31,7 +31,7 @@ def _from_header():
 
 
 def build_payload(to_email, subject, body, list_unsubscribe=True, html=None, message_id=None,
-                  in_reply_to='', references='', unsubscribe_url=''):
+                  in_reply_to='', references='', unsubscribe_url='', reply_to=''):
     headers = {'Message-ID': message_id or new_message_id()}
     if in_reply_to:
         headers['In-Reply-To'] = in_reply_to
@@ -49,14 +49,14 @@ def build_payload(to_email, subject, body, list_unsubscribe=True, html=None, mes
     }
     if html:
         payload['html'] = html
-    reply_to = settings.OUTREACH_REPLY_TO.strip()
+    reply_to = (reply_to or '').strip() or settings.OUTREACH_REPLY_TO.strip()
     if reply_to and reply_to.lower() != settings.OUTREACH_FROM_EMAIL.lower():
         payload['reply_to'] = [reply_to]
     return payload
 
 
 def send_message(to_email, subject, body, list_unsubscribe=True, html=None, message_id=None,
-                 in_reply_to='', references='', thread_id='', unsubscribe_url=''):  # pylint: disable=unused-argument
+                 in_reply_to='', references='', thread_id='', unsubscribe_url='', reply_to=''):  # pylint: disable=unused-argument
     """Send one email. Returns (resend_email_id, '') to match the other transports' (id, thread) shape.
 
     The Resend id is what bounce/complaint webhooks quote, so it is stored as the provider id.
@@ -65,7 +65,7 @@ def send_message(to_email, subject, body, list_unsubscribe=True, html=None, mess
         raise ResendError('RESEND_API_KEY is not set.')
     payload = build_payload(to_email, subject, body, list_unsubscribe=list_unsubscribe, html=html,
                             message_id=message_id, in_reply_to=in_reply_to, references=references,
-                            unsubscribe_url=unsubscribe_url)
+                            unsubscribe_url=unsubscribe_url, reply_to=reply_to)
     try:
         response = requests.post(
             API_URL,
