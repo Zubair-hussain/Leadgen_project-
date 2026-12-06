@@ -53,11 +53,11 @@ def get_access_token():
 
 
 def send_message(to_email, subject, body, list_unsubscribe=True, html=None, message_id=None,
-                 in_reply_to='', references='', thread_id='', unsubscribe_url=''):
+                 in_reply_to='', references='', thread_id='', unsubscribe_url='', reply_to=''):
     """Send an email (plain text, plus HTML when given). Returns (gmail_message_id, gmail_thread_id)."""
     mime = build_mime(to_email, subject, body, list_unsubscribe=list_unsubscribe, html=html,
                       message_id=message_id, in_reply_to=in_reply_to, references=references,
-                      unsubscribe_url=unsubscribe_url)
+                      unsubscribe_url=unsubscribe_url, reply_to=reply_to)
     raw = base64.urlsafe_b64encode(mime.as_bytes()).decode('ascii')
     payload = {'raw': raw}
     if thread_id:
