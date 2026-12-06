@@ -138,7 +138,8 @@ def send_report(now=None):
         return f'{mailer.transport()}-not-configured'
     subject, body = build(collect(now))
     try:
-        mailer.send_message(settings.OUTREACH_NOTIFY_EMAIL, subject[:200], body, list_unsubscribe=False)
+        mailer.send_message(settings.OUTREACH_NOTIFY_EMAIL, subject[:200], body, list_unsubscribe=False,
+                            reply_to=settings.OUTREACH_REPORT_REPLY_TO)
     except mailer.ERRORS as exc:
         logger.exception('Weekly report email failed')
         return f'failed: {str(exc)[:200]}'
