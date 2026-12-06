@@ -290,6 +290,8 @@ OUTREACH_HUMANIZER_STRICT = env_bool('OUTREACH_HUMANIZER_STRICT', True)
 # Email you every new draft with a review link (edit / approve / reject).
 OUTREACH_NOTIFY_ON_DRAFT = env_bool('OUTREACH_NOTIFY_ON_DRAFT', True)
 OUTREACH_NOTIFY_EMAIL = os.getenv('OUTREACH_NOTIFY_EMAIL', '') or OUTREACH_FROM_EMAIL
+# Where a reply to the weekly report goes (the report is sent from a no-reply style sender).
+OUTREACH_REPORT_REPLY_TO = os.getenv('OUTREACH_REPORT_REPLY_TO', '').strip() or OUTREACH_NOTIFY_EMAIL
 OUTREACH_REVIEW_BASE_URL = os.getenv('OUTREACH_REVIEW_BASE_URL', 'http://localhost:8000').rstrip('/')
 OUTREACH_REVIEW_LINK_DAYS = int(os.getenv('OUTREACH_REVIEW_LINK_DAYS', '7'))
 # One review email + one approval per batch of drafts.
